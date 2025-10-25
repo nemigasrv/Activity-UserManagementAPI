@@ -1,0 +1,333 @@
+@Activity_UserManagementAPI_HostAddress = http://localhost:5208
+
+### ==========================================================
+### USER MANAGEMENT API - Test Collection
+### ==========================================================
+### No authentication required - all endpoints are public
+### ==========================================================
+
+### ==================
+### GET Operations
+### ==================
+
+### GET: Retrieve all users (with pagination metadata)
+GET {{Activity_UserManagementAPI_HostAddress}}/users
+Accept: application/json
+
+###
+
+### GET: Retrieve all users with pagination
+GET {{Activity_UserManagementAPI_HostAddress}}/users?page=1&pageSize=5
+Accept: application/json
+
+###
+
+### GET: Filter by department (IT only)
+GET {{Activity_UserManagementAPI_HostAddress}}/users?department=IT
+Accept: application/json
+
+###
+
+### GET: Filter by active status
+GET {{Activity_UserManagementAPI_HostAddress}}/users?isActive=true
+Accept: application/json
+
+###
+
+### GET: Search users by name, email, or role
+GET {{Activity_UserManagementAPI_HostAddress}}/users?search=john
+Accept: application/json
+
+###
+
+### GET: Combined filters - IT department, active users, with pagination
+GET {{Activity_UserManagementAPI_HostAddress}}/users?department=IT&isActive=true&page=1&pageSize=10
+Accept: application/json
+
+###
+
+### GET: Retrieve a specific user by ID (User 1)
+GET {{Activity_UserManagementAPI_HostAddress}}/users/1
+Accept: application/json
+
+###
+
+### GET: Retrieve a specific user by ID (User 2)
+GET {{Activity_UserManagementAPI_HostAddress}}/users/2
+Accept: application/json
+
+###
+
+### GET: Retrieve a non-existent user (should return 404)
+GET {{Activity_UserManagementAPI_HostAddress}}/users/999
+Accept: application/json
+
+###
+
+### ==================
+### POST Operations
+### ==================
+
+### POST: Create a new user
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Williams",
+  "email": "alice.williams@company.com",
+  "department": "Finance",
+  "role": "Financial Analyst",
+  "hireDate": "2024-01-15"
+}
+
+###
+
+### POST: Create user without hireDate (should default to today)
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Charlie",
+  "lastName": "Brown",
+  "email": "charlie.brown@company.com",
+  "department": "Marketing",
+  "role": "Marketing Specialist"
+}
+
+###
+
+### POST: Create user with invalid email (should fail validation - 400 Bad Request)
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Invalid",
+  "lastName": "Email",
+  "email": "not-an-email",
+  "department": "IT",
+  "role": "Developer"
+}
+
+###
+
+### POST: Create user with invalid department (should fail validation - 400 Bad Request)
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Diana",
+  "lastName": "Prince",
+  "email": "diana.prince@company.com",
+  "department": "InvalidDepartment",
+  "role": "Developer"
+}
+
+###
+
+### POST: Create user with empty first name (should fail validation - 400 Bad Request)
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "",
+  "lastName": "Smith",
+  "email": "empty.name@company.com",
+  "department": "IT",
+  "role": "Developer"
+}
+
+###
+
+### POST: Create user with future hire date (should fail validation - 400 Bad Request)
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Future",
+  "lastName": "Employee",
+  "email": "future@company.com",
+  "department": "IT",
+  "role": "Developer",
+  "hireDate": "2099-12-31"
+}
+
+###
+
+### POST: Attempt to create duplicate email (should fail with 409 Conflict)
+POST {{Activity_UserManagementAPI_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "firstName": "Duplicate",
+  "lastName": "Email",
+  "email": "john.doe@company.com",
+  "department": "IT",
+  "role": "Developer"
+}
+
+###
+
+### ==================
+### PUT Operations
+### ==================
+
+### PUT: Update existing user (User 1 - Promotion to Senior)
+PUT {{Activity_UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@company.com",
+  "department": "IT",
+  "role": "Senior Software Engineer",
+  "hireDate": "2020-01-15",
+  "isActive": true
+}
+
+###
+
+### PUT: Update user and set inactive status (User 3)
+PUT {{Activity_UserManagementAPI_HostAddress}}/users/3
+Content-Type: application/json
+
+{
+  "firstName": "Mike",
+  "lastName": "Johnson",
+  "email": "mike.johnson@company.com",
+  "department": "IT",
+  "role": "System Administrator",
+  "hireDate": "2021-06-01",
+  "isActive": false
+}
+
+###
+
+### PUT: Update with duplicate email (should fail with 409 Conflict)
+PUT {{Activity_UserManagementAPI_HostAddress}}/users/2
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "john.doe@company.com",
+  "department": "HR",
+  "role": "HR Manager",
+  "hireDate": "2019-03-10",
+  "isActive": true
+}
+
+###
+
+### PUT: Attempt to update a non-existent user (should return 404)
+PUT {{Activity_UserManagementAPI_HostAddress}}/users/999
+Content-Type: application/json
+
+{
+  "firstName": "Non",
+  "lastName": "Existent",
+  "email": "non.existent@company.com",
+  "department": "IT",
+  "role": "Developer",
+  "hireDate": "2024-01-01",
+  "isActive": true
+}
+
+###
+
+### ==================
+### PATCH Operations (Partial updates)
+### ==================
+
+### PATCH: Update only the role (partial update)
+PATCH {{Activity_UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+
+{
+  "role": "Lead Software Engineer"
+}
+
+###
+
+### PATCH: Update only email address
+PATCH {{Activity_UserManagementAPI_HostAddress}}/users/2
+Content-Type: application/json
+
+{
+  "email": "jane.smith.updated@company.com"
+}
+
+###
+
+### PATCH: Update multiple fields (role and active status)
+PATCH {{Activity_UserManagementAPI_HostAddress}}/users/3
+Content-Type: application/json
+
+{
+  "role": "Senior System Administrator",
+  "isActive": true
+}
+
+###
+
+### PATCH: Update first and last name
+PATCH {{Activity_UserManagementAPI_HostAddress}}/users/1
+Content-Type: application/json
+
+{
+  "firstName": "Jonathan",
+  "lastName": "Doe-Smith"
+}
+
+###
+
+### PATCH: Attempt to patch with duplicate email (should fail with 409 Conflict)
+PATCH {{Activity_UserManagementAPI_HostAddress}}/users/2
+Content-Type: application/json
+
+{
+  "email": "john.doe@company.com"
+}
+
+###
+
+### PATCH: Attempt to patch non-existent user (should return 404)
+PATCH {{Activity_UserManagementAPI_HostAddress}}/users/999
+Content-Type: application/json
+
+{
+  "role": "New Role"
+}
+
+###
+
+### ==================
+### DELETE Operations
+### ==================
+
+### DELETE: Remove a user by ID (User 2)
+DELETE {{Activity_UserManagementAPI_HostAddress}}/users/2
+
+###
+
+### DELETE: Attempt to delete a non-existent user (should return 404)
+DELETE {{Activity_UserManagementAPI_HostAddress}}/users/999
+
+###
+
+### GET: Verify user deletion (User 2 should not exist - 404)
+GET {{Activity_UserManagementAPI_HostAddress}}/users/2
+Accept: application/json
+
+###
+
+### ==================
+### Final Verification
+### ==================
+
+### GET: Retrieve all remaining users (final state)
+GET {{Activity_UserManagementAPI_HostAddress}}/users
+Accept: application/json
+
+###
